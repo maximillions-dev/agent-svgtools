@@ -77,8 +77,8 @@ pub fn intrinsic_size(svg: &[u8]) -> Result<IntrinsicSize> {
 
 /// Resolve the final target pixel dimensions from options and intrinsic size.
 fn target_dimensions(intrinsic: IntrinsicSize, opt: &RenderOptions) -> Result<(u32, u32)> {
-    let iw = intrinsic.width.max(1.0);
-    let ih = intrinsic.height.max(1.0);
+    let iw = intrinsic.width;
+    let ih = intrinsic.height;
     let (w, h) = match (opt.width, opt.height) {
         (Some(w), Some(h)) => (w as f32, h as f32),
         (Some(w), None) => (w as f32, w as f32 * ih / iw),
@@ -114,8 +114,8 @@ pub fn rasterize(svg: &[u8], opt: &RenderOptions) -> Result<RgbaImage> {
         pixmap.fill(tiny_skia::Color::from_rgba8(bg[0], bg[1], bg[2], bg[3]));
     }
 
-    let sx = tw as f32 / intrinsic.width.max(1.0);
-    let sy = th as f32 / intrinsic.height.max(1.0);
+    let sx = tw as f32 / intrinsic.width;
+    let sy = th as f32 / intrinsic.height;
     let transform = tiny_skia::Transform::from_scale(sx, sy);
 
     resvg::render(&tree, transform, &mut pixmap.as_mut());

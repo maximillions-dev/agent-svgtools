@@ -93,3 +93,32 @@ fn style_rules_after_an_xml_comment_are_applied() {
     let image = rasterize(svg, &RenderOptions::default()).unwrap();
     assert_eq!(*image.get_pixel(8, 8), Rgba([18, 52, 86, 255]));
 }
+
+#[test]
+fn fractional_intrinsic_dimensions_keep_aspect_ratio() {
+    let svg =
+        br##"<svg xmlns="http://www.w3.org/2000/svg" width="0.5" height="1" viewBox="0 0 5 10">
+        <rect width="5" height="10" fill="#123456"/>
+    </svg>"##;
+    let intrinsic = agent_svgtools::render::intrinsic_size(svg).unwrap();
+    assert_eq!((intrinsic.width, intrinsic.height), (0.5, 1.0));
+    for options in [
+        RenderOptions::exact(50, 100),
+        RenderOptions {
+            width: Some(50),
+            ..Default::default()
+        },
+        RenderOptions {
+            height: Some(100),
+            ..Default::default()
+        },
+        RenderOptions {
+            scale: Some(100.0),
+            ..Default::default()
+        },
+    ] {
+        let image = rasterize(svg, &options).unwrap();
+        assert_eq!(image.dimensions(), (50, 100));
+        assert_eq!(*image.get_pixel(49, 50), Rgba([18, 52, 86, 255]));
+    }
+}
